@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Invoice {{ invoice_number }}</title>
+  <style>
+    @page { size: A4; margin: 20mm; }
+    body { font-family: system-ui, -apple-system, sans-serif; color: #1f2937; margin: 0; padding: 24px; }
+    .header { display: flex; justify-content: space-between; border-bottom: 2px solid #2563eb; padding-bottom: 16px; margin-bottom: 24px; }
+    .title { font-size: 28px; font-weight: 700; color: #2563eb; margin: 0; }
+    .meta { text-align: right; font-size: 14px; color: #4b5563; }
+    .client { margin-bottom: 24px; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 14px; }
+    th { background: #f3f4f6; text-align: left; padding: 10px; border-bottom: 1px solid #d1d5db; }
+    td { padding: 10px; border-bottom: 1px solid #e5e7eb; }
+    .right { text-align: right; }
+    .totals { width: 260px; margin-left: auto; font-size: 14px; }
+    .totals tr td { border: none; padding: 6px 10px; }
+    .grand-total { font-size: 16px; font-weight: 700; border-top: 2px solid #1f2937 !important; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1 class="title">INVOICE</h1>
+    </div>
+    <div class="meta">
+      <div><strong>Invoice #:</strong> {{ invoice_number }}</div>
+      <div><strong>Date:</strong> {{ issue_date }}</div>
+    </div>
+  </div>
+
+  <div class="client">
+    <strong>Billed To:</strong><br />
+    {{ client_name }}<br />
+    {{ client_email }}
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Description</th>
+        <th class="right">Qty</th>
+        <th class="right">Unit Price</th>
+        <th class="right">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>{{ item.description }}</td>
+        <td class="right">{{ item.quantity }}</td>
+        <td class="right">${{ "%.2f"|format(item.unit_price) }}</td>
+        <td class="right">${{ "%.2f"|format(item.line_total) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <table class="totals">
+    <tr>
+      <td>Subtotal</td>
+      <td class="right">${{ "%.2f"|format(subtotal) }}</td>
+    </tr>
+    <tr>
+      <td>Tax ({{ (tax_rate * 100)|int }}%)</td>
+      <td class="right">${{ "%.2f"|format(tax_amount) }}</td>
+    </tr>
+    <tr class="grand-total">
+      <td>Total</td>
+      <td class="right">${{ "%.2f"|format(total) }}</td>
+    </tr>
+  </table>
+</body>
+</html>
